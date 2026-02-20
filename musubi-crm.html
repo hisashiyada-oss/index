@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>結 MUSUBI - リピーター育成CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #F2F0E8; font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', sans-serif; color: #2C2A25; }
+
+  /* Header */
+  .header { background: #2C2A25; color: #F2F0E8; padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .header-logo { font-size: 22px; font-family: 'Noto Serif JP', serif; font-weight: 700; letter-spacing: 2px; }
+  .header-logo span { font-size: 11px; font-weight: 400; opacity: 0.6; letter-spacing: 0; margin-left: 4px; }
+  .header-sub { font-size: 11px; opacity: 0.5; border-left: 1px solid #555; padding-left: 14px; margin-left: 14px; }
+  .header-right { display: flex; align-items: center; gap: 10px; font-size: 12px; opacity: 0.7; }
+  .line-dot { width: 8px; height: 8px; border-radius: 50%; background: #06C755; }
+
+  /* Tabs */
+  .tabs { display: flex; background: #E8E5DD; border-bottom: 1px solid #D1CCC0; }
+  .tab-btn { padding: 12px 24px; border: none; cursor: pointer; background: transparent; color: #8C8577; font-weight: 400; font-size: 13px; font-family: inherit; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+  .tab-btn.active { background: #F2F0E8; color: #2C2A25; font-weight: 600; border-bottom-color: #8B7355; }
+  .tab-btn:hover { color: #2C2A25; }
+  .badge { background: #E74C3C; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 700; margin-left: 2px; }
+
+  .content { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+  /* Stat Cards */
+  .stats-row { display: flex; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+  .stat-card { background: #FAFAF7; border-radius: 14px; padding: 20px 22px; flex: 1; min-width: 150px; border: 1px solid #E8E5DD; }
+  .stat-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .stat-label { font-size: 12px; color: #8C8577; letter-spacing: 1px; }
+  .stat-value { font-size: 28px; font-weight: 700; color: #2C2A25; margin-top: 6px; font-family: 'Noto Serif JP', serif; }
+  .stat-sub { font-size: 11px; color: #A09B8E; margin-top: 4px; }
+  .stat-icon { font-size: 24px; opacity: 0.6; }
+
+  .card { background: #FAFAF7; border-radius: 14px; padding: 22px; border: 1px solid #E8E5DD; }
+  .card-title { font-size: 14px; font-weight: 600; color: #2C2A25; margin-bottom: 16px; font-family: 'Noto Serif JP', serif; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* Segment */
+  .seg-bar { display: flex; border-radius: 8px; overflow: hidden; height: 28px; margin-bottom: 10px; }
+  .seg-item { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; font-weight: 600; }
+  .seg-legend { display: flex; gap: 14px; flex-wrap: wrap; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #6B6458; }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* Action items */
+  .act-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fff; border-radius: 8px; border: 1px solid #E8E5DD; cursor: pointer; margin-bottom: 8px; transition: background 0.2s; }
+  .act-item:hover { background: #F5F3EC; }
+  .pri-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
+
+  /* VIP */
+  .vip-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: rgba(212,175,55,0.03); border-radius: 10px; border: 1px solid rgba(212,175,55,0.19); cursor: pointer; transition: background 0.2s; }
+  .vip-card:hover { background: rgba(212,175,55,0.08); }
+  .vip-av { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(212,175,55,0.13); color: #D4AF37; font-weight: 700; font-size: 16px; font-family: 'Noto Serif JP', serif; flex-shrink: 0; }
+
+  /* Customer panel */
+  .c-panel { display: grid; grid-template-columns: 340px 1fr; background: #FAFAF7; border-radius: 14px; overflow: hidden; border: 1px solid #E8E5DD; min-height: 500px; }
+  .c-sidebar { border-right: 1px solid #E8E5DD; }
+  .c-search { padding: 14px; border-bottom: 1px solid #E8E5DD; }
+  .c-input { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #D1CCC0; font-size: 13px; font-family: inherit; background: #fff; outline: none; }
+  .c-input:focus { border-color: #8B7355; }
+  .c-filters { display: flex; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
+  .f-btn { padding: 4px 10px; border-radius: 14px; border: 1px solid #D1CCC0; background: #fff; color: #6B6458; font-size: 11px; cursor: pointer; font-family: inherit; font-weight: 500; transition: all 0.2s; }
+  .f-btn.on { background: #2C2A25; color: #fff; border-color: #2C2A25; }
+  .c-list { max-height: 440px; overflow-y: auto; }
+  .c-row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-left: 3px solid transparent; cursor: pointer; border-bottom: 1px solid #EDEAE3; transition: all 0.15s; }
+  .c-row:hover { background: #F5F3EC; }
+  .c-row.sel { background: #F5F3EC; border-left-color: #8B7355; }
+  .av { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; font-family: 'Noto Serif JP', serif; flex-shrink: 0; }
+  .av-lg { width: 56px; height: 56px; font-size: 22px; }
+  .s-badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 20px; background: #F0EDE5; color: #6B6458; font-size: 11px; font-weight: 500; margin-right: 6px; margin-bottom: 4px; }
+  .tag-r { background: #E74C3C; color: #fff; }
+
+  .d-panel { overflow-y: auto; max-height: 530px; padding: 28px; }
+  .d-ph { display: flex; align-items: center; justify-content: center; height: 100%; color: #A09B8E; font-size: 14px; min-height: 400px; }
+  .d-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .d-st { background: #FAFAF7; border-radius: 10px; padding: 14px; text-align: center; border: 1px solid #E8E5DD; }
+  .d-num { font-size: 22px; font-weight: 700; color: #2C2A25; font-family: 'Noto Serif JP', serif; }
+  .d-lbl { font-size: 11px; color: #8C8577; }
+  .sec-lbl { font-size: 12px; color: #8C8577; margin-bottom: 8px; font-weight: 600; letter-spacing: 1px; }
+  .note { font-size: 13px; color: #4A4639; background: #FAFAF7; padding: 12px; border-radius: 8px; border: 1px solid #E8E5DD; line-height: 1.6; }
+
+  .msg-list { display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 75%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+  .msg-s { background: #06C755; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg-r { background: #E8E5DD; color: #2C2A25; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg-d { font-size: 10px; opacity: 0.7; margin-top: 4px; }
+
+  /* AI */
+  .ai-hdr { background: linear-gradient(135deg, #2C2A25 0%, #4A4639 100%); border-radius: 14px; padding: 22px 26px; margin-bottom: 20px; color: #F2F0E8; display: flex; align-items: center; justify-content: space-between; }
+  .sug-card { background: #FAFAF7; border-radius: 14px; padding: 20px; border: 1px solid #E8E5DD; margin-bottom: 16px; transition: opacity 0.3s; }
+  .sug-card.done { opacity: 0.6; }
+  .sug-msg { background: rgba(6,199,85,0.07); border-left: 3px solid #06C755; padding: 12px 14px; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.7; color: #2C2A25; }
+  .sug-why { font-size: 11px; color: #A09B8E; margin-top: 8px; margin-bottom: 14px; line-height: 1.5; }
+  .btn { padding: 8px 16px; border-radius: 8px; font-size: 12px; cursor: pointer; font-family: inherit; font-weight: 500; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-o { border: 1px solid #D1CCC0; background: #fff; color: #6B6458; }
+  .btn-o:hover { background: #F5F3EC; }
+  .btn-g { border: none; background: #06C755; color: #fff; font-weight: 600; padding: 8px 20px; }
+  .btn-g:hover { background: #05b34c; }
+  .btn-g-lg { border: none; background: #06C755; color: #fff; font-weight: 700; font-size: 14px; padding: 12px 28px; border-radius: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-family: inherit; }
+  .btn-g-lg:hover { background: #05b34c; }
+  .sent-lbl { font-size: 12px; color: #06C755; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .sent-ban { background: rgba(6,199,85,0.07); border: 1px solid rgba(6,199,85,0.25); border-radius: 10px; padding: 12px 18px; margin-bottom: 16px; font-size: 13px; color: #06C755; font-weight: 500; }
+  .edit-ta { width: 100%; min-height: 80px; padding: 12px; border-radius: 8px; border: 1px solid #D1CCC0; font-size: 13px; font-family: inherit; resize: vertical; line-height: 1.6; background: #fff; outline: none; }
+
+  /* Campaign */
+  .camp-t label { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fff; border-radius: 8px; border: 1px solid #E8E5DD; margin-bottom: 8px; cursor: pointer; }
+  .camp-t label:hover { background: #F5F3EC; }
+  .camp-t input[type="checkbox"] { accent-color: #8B7355; }
+  .tg-btn { padding: 5px 12px; border-radius: 16px; border: 1px solid #D1CCC0; background: #fff; font-size: 11px; cursor: pointer; color: #6B6458; font-family: inherit; transition: all 0.2s; }
+  .tg-btn:hover { background: #F0EDE5; }
+  .tg-btn.on { background: #2C2A25; color: #fff; border-color: #2C2A25; }
+  .camp-ta { width: 100%; min-height: 160px; padding: 14px; border-radius: 10px; border: 1px solid #D1CCC0; font-size: 13px; font-family: inherit; resize: vertical; line-height: 1.7; outline: none; background: #fff; }
+  .camp-ta:focus { border-color: #8B7355; }
+  .btn-ai { margin-top: 12px; padding: 10px 20px; border-radius: 8px; border: 1px solid #8B7355; background: #fff; font-size: 12px; cursor: pointer; color: #8B7355; font-weight: 600; font-family: inherit; display: flex; align-items: center; gap: 6px; }
+  .btn-ai:hover { background: #FAF7F0; }
+  .pv-box { margin-top: 20px; padding: 16px; background: #FFF9E6; border-radius: 10px; border: 1px solid #F0E4B8; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center">
+    <div class="header-logo">結 <span>MUSUBI</span></div>
+    <div class="header-sub">リピーター育成CRM</div>
+  </div>
+  <div class="header-right"><div class="line-dot"></div>LINE連携中</div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="dashboard" onclick="go('dashboard')">📊 ダッシュボード</button>
+  <button class="tab-btn" data-tab="customers" onclick="go('customers')">👤 顧客一覧</button>
+  <button class="tab-btn" data-tab="ai" onclick="go('ai')">🤖 AI提案 <span class="badge">6</span></button>
+  <button class="tab-btn" data-tab="campaign" onclick="go('campaign')">📣 一斉配信</button>
+</div>
+
+<div class="content">
+  <div id="tab-dashboard"></div>
+  <div id="tab-customers" class="hidden"></div>
+  <div id="tab-ai" class="hidden"></div>
+  <div id="tab-campaign" class="hidden"></div>
+</div>
+
+<script>
+const C = [
+  {id:1,name:"田中 美咲",lid:"@misaki_t",lv:"2026-02-16",vc:12,ts:48600,as:4050,tags:["常連","辛いもの好き"],fav:"麻婆豆腐定食",alg:["えび"],bd:"1990/05/14",note:"いつもカウンター席を希望",st:"active",ph:"090-1234-5678",msgs:[{d:"2026-02-10",t:"今週の日替わり、鯖味噌定食です！",tp:"s"},{d:"2026-02-10",t:"ありがとう！金曜に行きます😊",tp:"r"}]},
+  {id:2,name:"佐藤 健太",lid:"@kenta_s",lv:"2026-02-01",vc:8,ts:36400,as:4550,tags:["ビール好き"],fav:"唐揚げ定食",alg:[],bd:"1985/11/22",note:"大盛り無料サービス対象",st:"at_risk",ph:"090-2345-6789",msgs:[{d:"2026-01-28",t:"新作クラフトビール入荷しました🍺",tp:"s"}]},
+  {id:3,name:"鈴木 優子",lid:"@yuko_sz",lv:"2026-01-10",vc:5,ts:18500,as:3700,tags:["ヘルシー志向"],fav:"サラダボウル",alg:["小麦","卵"],bd:"1992/03/08",note:"グルテンフリー対応希望",st:"dormant",ph:"090-3456-7890",msgs:[]},
+  {id:4,name:"山田 翔",lid:"@sho_y",lv:"2026-02-17",vc:22,ts:95700,as:4350,tags:["常連","日本酒好き","VIP"],fav:"刺身盛り合わせ",alg:[],bd:"1978/09/30",note:"接待利用多い。個室希望。",st:"vip",ph:"090-4567-8901",msgs:[{d:"2026-02-15",t:"山田様、いつもありがとうございます。今週末は特別に〆張鶴をご用意しております。",tp:"s"},{d:"2026-02-15",t:"おお！楽しみにしてます。土曜19時で個室お願いできますか？",tp:"r"},{d:"2026-02-15",t:"かしこまりました。個室ご予約承りました✨",tp:"s"}]},
+  {id:5,name:"高橋 あかり",lid:"@akari_t",lv:"2026-02-14",vc:3,ts:9800,as:3267,tags:["新規"],fav:"パスタランチ",alg:["乳製品"],bd:"1998/07/19",note:"",st:"new",ph:"090-5678-9012",msgs:[{d:"2026-02-14",t:"本日はご来店ありがとうございました！LINE登録特典のデザート券をお送りします🎁",tp:"s"},{d:"2026-02-14",t:"ありがとうございます！美味しかったです✨",tp:"r"}]},
+  {id:6,name:"伊藤 大輔",lid:"@daisuke_i",lv:"2026-02-12",vc:15,ts:67500,as:4500,tags:["常連","肉好き"],fav:"ステーキ丼",alg:[],bd:"1982/12/01",note:"奥様と来店多い",st:"active",ph:"090-6789-0123",msgs:[]},
+  {id:7,name:"中村 さくら",lid:"@sakura_n",lv:"2025-12-20",vc:4,ts:14200,as:3550,tags:["スイーツ好き"],fav:"抹茶パフェ",alg:[],bd:"1995/04/03",note:"Instagram投稿してくれた",st:"dormant",ph:"090-7890-1234",msgs:[{d:"2025-12-15",t:"冬限定の苺パフェ始まりました🍓",tp:"s"}]},
+  {id:8,name:"小林 誠",lid:"@makoto_k",lv:"2026-02-18",vc:30,ts:142000,as:4733,tags:["常連","VIP","ワイン好き"],fav:"本日のおまかせコース",alg:["そば"],bd:"1975/01/15",note:"毎週火曜のランチ常連。ワインの好みはフルボディ赤。",st:"vip",ph:"090-8901-2345",msgs:[{d:"2026-02-18",t:"小林様、本日もありがとうございました。来週はブルゴーニュの新しいワインが届きます🍷",tp:"s"}]},
+];
+
+const SUG = [
+  {cid:2,tp:"win_back",pri:"high",msg:"佐藤様、お久しぶりです！新作クラフトビール3種飲み比べセットが登場しました🍺 今週末限定で500円OFF！",why:"17日間来店なし。ビール好きタグあり。新商品訴求で再来店促進。"},
+  {cid:3,tp:"win_back",pri:"high",msg:"鈴木様、お元気ですか？春の新作グルテンフリーメニューが3種追加されました🌸 ぜひお試しください！",why:"39日間来店なし。グルテンフリー対応のニーズあり。新メニューで再来店動機を提供。"},
+  {cid:7,tp:"win_back",pri:"medium",msg:"中村様、桜の季節にぴったりの新作「桜と苺のパフェ」が登場します🌸🍓 3/1からスタート！先行予約受付中です。",why:"60日間来店なし。スイーツ好き。季節限定メニューで興味喚起。"},
+  {cid:5,tp:"nurture",pri:"medium",msg:"高橋様、先日はありがとうございました😊 来週の週替わりパスタは「春キャベツとしらすのペペロンチーノ」です！乳製品不使用でご用意できます✨",why:"新規顧客の育成。乳製品アレルギーに配慮したメニュー訴求で安心感を醸成。"},
+  {cid:4,tp:"vip_care",pri:"low",msg:"山田様、いつもありがとうございます。来月入荷予定の限定日本酒「十四代」、山田様用にお取り置きいたしましょうか？🍶",why:"VIP顧客の特別対応。日本酒好きへの限定品先行案内で特別感を演出。"},
+  {cid:1,tp:"birthday",pri:"high",msg:"田中様、もうすぐお誕生日ですね🎂 当店からささやかですがバースデーデザートをプレゼントさせていただきます！5月中のご来店でご利用いただけます✨",why:"誕生月（5月）が近づいている。常連顧客へのバースデー施策。"},
+];
+
+const SC = {vip:{l:"VIP",c:"#D4AF37",b:"#D4AF3718"},active:{l:"アクティブ",c:"#2D9F6F",b:"#2D9F6F18"},"new":{l:"新規",c:"#4A90D9",b:"#4A90D918"},at_risk:{l:"離脱リスク",c:"#E67E22",b:"#E67E2218"},dormant:{l:"休眠",c:"#95A5A6",b:"#95A5A618"}};
+const PC = {high:{l:"高",c:"#E74C3C"},medium:{l:"中",c:"#F39C12"},low:{l:"低",c:"#3498DB"}};
+const TC = {win_back:{l:"再来店促進",i:"🔄"},nurture:{l:"育成",i:"🌱"},vip_care:{l:"VIPケア",i:"👑"},birthday:{l:"誕生日",i:"🎂"}};
+const TAGS = ["常連","VIP","辛いもの好き","ビール好き","日本酒好き","ヘルシー志向","スイーツ好き","肉好き","ワイン好き","新規"];
+
+let curTab="dashboard", selId=null, filt="all", sentN=0;
+const e=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
+const da=d=>Math.floor((new Date("2026-02-18")-new Date(d))/864e5);
+const fc=n=>"¥"+n.toLocaleString();
+const svg_send='<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function go(tab){
+  curTab=tab; selId=null;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  ['dashboard','customers','ai','campaign'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab);});
+  if(tab==='customers') renderCust();
+}
+
+// Dashboard
+function renderDash(){
+  const ac=C.filter(c=>da(c.lv)<=30).length;
+  const av=Math.round(C.reduce((s,c)=>s+c.as,0)/C.length);
+  const rk=C.filter(c=>c.st==="at_risk"||c.st==="dormant").length;
+  const segs=[{l:"VIP",n:C.filter(c=>c.st==="vip").length,c:"#D4AF37"},{l:"アクティブ",n:C.filter(c=>c.st==="active").length,c:"#2D9F6F"},{l:"新規",n:C.filter(c=>c.st==="new").length,c:"#4A90D9"},{l:"離脱リスク",n:C.filter(c=>c.st==="at_risk").length,c:"#E67E22"},{l:"休眠",n:C.filter(c=>c.st==="dormant").length,c:"#95A5A6"}];
+  const tot=segs.reduce((s,d)=>s+d.n,0);
+
+  document.getElementById('tab-dashboard').innerHTML=`
+    <div class="stats-row">
+      ${[["総顧客数",C.length,"LINE登録済み","👤"],["今月来店",ac,Math.round(ac/C.length*100)+"% アクティブ率","🏪"],["平均客単価",fc(av),"全顧客平均","💰"],["離脱リスク",rk,"要フォロー","⚠️"]].map(([l,v,s,i])=>`<div class="stat-card"><div class="stat-top"><div><div class="stat-label">${l}</div><div class="stat-value">${v}</div><div class="stat-sub">${s}</div></div><div class="stat-icon">${i}</div></div></div>`).join('')}
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">顧客セグメント分布</div>
+        <div class="seg-bar">${segs.map(d=>`<div class="seg-item" style="width:${(d.n/tot)*100}%;background:${d.c};min-width:${d.n?30:0}px">${d.n}</div>`).join('')}</div>
+        <div class="seg-legend">${segs.map(d=>`<div class="leg-item"><div class="leg-dot" style="background:${d.c}"></div>${d.l}</div>`).join('')}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">今日のAIアクション</div>
+        ${SUG.filter(s=>s.pri==="high").map(s=>{const c=C.find(x=>x.id===s.cid);const tc=TC[s.tp];const pc=PC[s.pri];return`<div class="act-item" onclick="go('ai')"><span style="font-size:18px">${tc.i}</span><div style="flex:1"><div style="font-size:12px;font-weight:600">${e(c.name)}に${tc.l}</div><div style="font-size:11px;color:#8C8577">${e(s.why.substring(0,30))}...</div></div><span class="pri-badge" style="background:${pc.c}18;color:${pc.c}">${pc.l}</span></div>`;}).join('')}
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="card-title">VIP顧客</div>
+      <div class="grid-2">${C.filter(c=>c.st==="vip").map(c=>`<div class="vip-card" onclick="go('customers');setTimeout(()=>sel(${c.id}),50)"><div class="vip-av">${c.name.charAt(0)}</div><div><div style="font-weight:600;font-size:14px">👑 ${e(c.name)}</div><div style="font-size:11px;color:#8C8577">来店${c.vc}回 ・ 累計${fc(c.ts)}</div></div></div>`).join('')}</div>
+    </div>`;
+}
+
+// Customers
+function renderCust(){
+  const q=document.querySelector('#c-input')?.value||'';
+  const fltrs=[{k:"all",l:"全て"},...Object.entries(SC).map(([k,v])=>({k,l:v.l}))];
+  const fc2=C.filter(c=>{
+    const ms=!q||c.name.includes(q)||c.lid.includes(q)||c.tags.some(t=>t.includes(q));
+    const mf=filt==="all"||c.st===filt;
+    return ms&&mf;
+  });
+
+  document.getElementById('tab-customers').innerHTML=`
+    <div class="c-panel">
+      <div class="c-sidebar">
+        <div class="c-search">
+          <input class="c-input" id="c-input" placeholder="🔍 名前・タグで検索..." value="${e(q)}" oninput="renderCust()">
+          <div class="c-filters">${fltrs.map(f=>`<button class="f-btn ${filt===f.k?'on':''}" onclick="filt='${f.k}';renderCust()">${f.l}</button>`).join('')}</div>
+        </div>
+        <div class="c-list">${fc2.map(c=>{const sc=SC[c.st];const d=da(c.lv);return`<div class="c-row ${selId===c.id?'sel':''}" onclick="sel(${c.id})"><div class="av" style="background:${sc.b};color:${sc.c}">${c.name.charAt(0)}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600;font-size:14px">${e(c.name)}</span><span class="s-badge" style="background:${sc.b};color:${sc.c}">${sc.l}</span></div><div style="font-size:11px;color:#8C8577;margin-top:3px">来店 ${c.vc}回 ・ ${d===0?"今日":d+"日前"} ・ 累計${fc(c.ts)}</div></div></div>`;}).join('')}</div>
+      </div>
+      <div class="d-panel" id="d-panel">${selId?detailHTML(C.find(x=>x.id===selId)):'<div class="d-ph">← 顧客を選択してください</div>'}</div>
+    </div>`;
+}
+
+function sel(id){selId=id;renderCust();}
+
+function detailHTML(c){
+  const sc=SC[c.st];const d=da(c.lv);const dc=d>30?"#E74C3C":d>14?"#E67E22":"#2D9F6F";
+  return`
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+      <div class="av av-lg" style="background:${sc.b};color:${sc.c}">${c.name.charAt(0)}</div>
+      <div><div style="font-size:20px;font-weight:700;font-family:'Noto Serif JP',serif">${e(c.name)}</div><div style="font-size:12px;color:#8C8577">${e(c.lid)} ・ ${e(c.ph)}</div></div>
+      <span class="s-badge" style="margin-left:auto;font-size:12px;padding:4px 14px;background:${sc.b};color:${sc.c}">${sc.l}</span>
+    </div>
+    <div class="d-stats">
+      <div class="d-st"><div class="d-num">${c.vc}</div><div class="d-lbl">来店回数</div></div>
+      <div class="d-st"><div class="d-num">${fc(c.as)}</div><div class="d-lbl">平均単価</div></div>
+      <div class="d-st"><div class="d-num" style="color:${dc}">${d}日</div><div class="d-lbl">最終来店</div></div>
+    </div>
+    <div style="margin-bottom:20px"><div class="sec-lbl">タグ・好み</div><div style="display:flex;flex-wrap:wrap;gap:4px">
+      ${c.tags.map(t=>`<span class="tag">${e(t)}</span>`).join('')}
+      <span class="tag">❤️ ${e(c.fav)}</span>
+      ${c.alg.map(a=>`<span class="tag tag-r">⚠️ ${e(a)}</span>`).join('')}
+    </div></div>
+    ${c.note?`<div style="margin-bottom:20px"><div class="sec-lbl">メモ</div><div class="note">${e(c.note)}</div></div>`:''}
+    <div class="sec-lbl">誕生日</div><div style="font-size:13px;color:#4A4639;margin-bottom:20px">${c.bd}</div>
+    ${c.msgs.length?`<div class="sec-lbl">メッセージ履歴</div><div class="msg-list">${c.msgs.map(m=>`<div class="msg ${m.tp==='s'?'msg-s':'msg-r'}">${e(m.t)}<div class="msg-d" style="text-align:${m.tp==='s'?'right':'left'}">${m.d}</div></div>`).join('')}</div>`:''}`;
+}
+
+// AI
+function renderAI(){
+  document.getElementById('tab-ai').innerHTML=`
+    <div class="ai-hdr">
+      <div><div style="font-size:18px;font-weight:700;font-family:'Noto Serif JP',serif;margin-bottom:6px">🤖 AIメッセージ提案</div><div style="font-size:12px;opacity:0.7">顧客の来店履歴・好み・行動パターンを分析し、最適なメッセージを提案します</div></div>
+      <div style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'Noto Serif JP',serif">${SUG.length}</div><div style="font-size:11px;opacity:0.6">件の提案</div></div>
+    </div>
+    <div id="sent-ban" class="sent-ban hidden"></div>
+    ${SUG.map((s,i)=>{const c=C.find(x=>x.id===s.cid);const tc=TC[s.tp];const pc=PC[s.pri];return`
+    <div class="sug-card" id="sc${i}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <span style="font-size:18px">${tc.i}</span>
+        <span style="font-size:12px;font-weight:600;color:#6B6458">${tc.l}</span>
+        <span class="pri-badge" style="background:${pc.c}18;color:${pc.c}">優先度: ${pc.l}</span>
+        <span style="margin-left:auto;font-size:12px;color:#8C8577">${e(c.name)}</span>
+      </div>
+      <div id="sm${i}" class="sug-msg">${e(s.msg)}</div>
+      <div id="se${i}" class="hidden"><textarea class="edit-ta" id="st${i}">${e(s.msg)}</textarea></div>
+      <div class="sug-why">💡 AI分析: ${e(s.why)}</div>
+      <div id="sa${i}" style="display:flex;gap:8px">
+        <button class="btn btn-o" onclick="togEdit(${i})">✏️ 編集</button>
+        <button class="btn btn-g" onclick="sendS(${i})">${svg_send} LINE送信</button>
+      </div>
+    </div>`;}).join('')}`;
+}
+
+function togEdit(i){
+  const m=document.getElementById('sm'+i),ed=document.getElementById('se'+i);
+  if(!ed.classList.contains('hidden')){
+    m.textContent=document.getElementById('st'+i).value;
+    m.classList.remove('hidden');ed.classList.add('hidden');
+  } else { m.classList.add('hidden');ed.classList.remove('hidden'); }
+}
+function sendS(i){
+  document.getElementById('sc'+i).classList.add('done');
+  document.getElementById('sa'+i).innerHTML='<div class="sent-lbl">✓ 送信済み</div>';
+  sentN++;const b=document.getElementById('sent-ban');b.textContent='✓ '+sentN+'件のメッセージを送信しました';b.classList.remove('hidden');
+}
+
+// Campaign
+function renderCamp(){
+  document.getElementById('tab-campaign').innerHTML=`
+    <div class="card">
+      <div style="font-size:18px;font-weight:700;font-family:'Noto Serif JP',serif;margin-bottom:6px">📣 セグメント一斉配信</div>
+      <div style="font-size:12px;color:#8C8577;margin-bottom:24px">ターゲットを選んで、LINEメッセージを一斉配信します</div>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:12px">配信ターゲット</div>
+          <div class="camp-t">${Object.entries(SC).map(([k,v])=>{const n=C.filter(c=>c.st===k).length;const ck=k==="at_risk"||k==="dormant"?"checked":"";return`<label><input type="checkbox" ${ck} onchange="updCount()"><span class="s-badge" style="background:${v.b};color:${v.c}">${v.l}</span><span style="font-size:13px;flex:1">${n}名</span></label>`;}).join('')}</div>
+          <div style="font-size:13px;font-weight:600;margin-top:20px;margin-bottom:12px">タグフィルター</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">${TAGS.map(t=>`<button class="tg-btn" onclick="this.classList.toggle('on')">${t}</button>`).join('')}</div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:12px">メッセージ内容</div>
+          <textarea class="camp-ta" id="camp-msg" placeholder="メッセージを入力してください...\n\n例：今週末限定！全メニュー10%OFFクーポン🎉"></textarea>
+          <button class="btn-ai" onclick="genAI()">🤖 AIにメッセージを考えてもらう</button>
+          <div class="pv-box">
+            <div style="font-size:12px;font-weight:600;color:#8B7355;margin-bottom:6px">配信プレビュー</div>
+            <div style="font-size:12px;color:#6B6458">対象: <strong id="camp-n">3</strong>名</div>
+            <div style="font-size:11px;color:#A09B8E;margin-top:4px">※ 各顧客の名前が自動で挿入されます</div>
+          </div>
+          <button class="btn-g-lg" style="margin-top:16px" onclick="alert('✓ LINE一斉送信が完了しました！（デモ）')">${svg_send} LINE一斉送信</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function updCount(){
+  const cks=[...document.querySelectorAll('.camp-t input[type=checkbox]')];
+  const keys=Object.keys(SC);let n=0;
+  cks.forEach((ch,i)=>{if(ch.checked)n+=C.filter(c=>c.st===keys[i]).length;});
+  document.getElementById('camp-n').textContent=n;
+}
+function genAI(){document.getElementById('camp-msg').value="いつもご利用ありがとうございます😊\n\n今週末限定で全メニュー10%OFFクーポンをプレゼント🎉\n\nこのメッセージをご提示いただくだけでOK！\nご来店お待ちしております✨\n\n※2/28(土)・3/1(日)限定";}
+
+// Init
+renderDash();renderAI();renderCamp();
+</script>
+</body>
+</html>
